@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>과학 선행 학습 육각형 인재 평가 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            padding: 40px;
+        }
+
+        .chart-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .profile-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .profile-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #495057;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .profile-btn.ideal { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .profile-btn.excellent { background: linear-gradient(135deg, #2ecc71, #58d68d); color: white; }
+        .profile-btn.good { background: linear-gradient(135deg, #f39c12, #f1c40f); color: white; }
+        .profile-btn.need-improvement { background: linear-gradient(135deg, #e67e22, #f39c12); color: white; }
+        .profile-btn.poor { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+
+        .chart-container {
+            position: relative;
+            margin: 20px 0;
+        }
+
+        #hexagonChart {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .scores-display {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .score-value {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .scale-guide {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .scale-guide h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .scale-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .scale-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        .details-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tab-navigation {
+            display: flex;
+            border-bottom: 2px solid #e9ecef;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 15px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ability-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+        }
+
+        .ability-icon {
+            font-size: 2.5em;
+        }
+
+        .ability-title h3 {
+            font-size: 1.5em;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .ability-title p {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .ability-definition {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .component-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .component-card h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .component-card p {
+            color: #6c757d;
+            font-size: 0.85em;
+            line-height: 1.4;
+        }
+
+        .assessment-levels {
+            margin-top: 20px;
+        }
+
+        .assessment-levels h3 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .level-card {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .level-header {
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .level-header:hover {
+            background: #f8f9fa;
+        }
+
+        .level-5 { background: linear-gradient(135deg, #27ae60, #2ecc71); color: white; }
+        .level-4 { background: linear-gradient(135deg, #2ecc71, #58d68d); color: white; }
+        .level-3 { background: linear-gradient(135deg, #f39c12, #f1c40f); color: white; }
+        .level-2 { background: linear-gradient(135deg, #e67e22, #f39c12); color: white; }
+        .level-1 { background: linear-gradient(135deg, #e74c3c, #ec7063); color: white; }
+
+        .level-content {
+            padding: 0 20px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .level-content.active {
+            padding: 20px;
+            max-height: 300px;
+        }
+
+        .level-indicators {
+            list-style: none;
+            padding: 0;
+        }
+
+        .level-indicators li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: #495057;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .level-indicators li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .chevron {
+            transition: transform 0.3s ease;
+        }
+
+        .chevron.active {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                padding: 20px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .legend {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .scores-display {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .tab-btn {
+                font-size: 0.8em;
+                padding: 12px 15px;
+            }
+
+            .ability-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .profile-btn {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>과학 선행 학습 육각형 인재 평가 시스템</h1>
+            <p>Science Advanced Learning Hexagon Talent Assessment System</p>
+        </div>
+
+        <div class="main-content">
+            <div class="chart-section">
+                <div class="profile-buttons">
+                    <button class="profile-btn ideal" onclick="loadProfile('ideal')">이상적 (5점)</button>
+                    <button class="profile-btn excellent" onclick="loadProfile('excellent')">상위권 (4점)</button>
+                    <button class="profile-btn good" onclick="loadProfile('good')">중위권 (3점)</button>
+                    <button class="profile-btn need-improvement" onclick="loadProfile('needImprovement')">하위권 (2점)</button>
+                    <button class="profile-btn poor" onclick="loadProfile('poor')">개선필요 (1점)</button>
+                    <button class="profile-btn" onclick="loadProfile('custom')">맞춤설정</button>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="hexagonChart" width="400" height="400"></canvas>
+                </div>
+
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #e74c3c;"></div>
+                        <span>전략적 선택력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f39c12;"></div>
+                        <span>체계적 학습력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f1c40f;"></div>
+                        <span>균형 조율력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #2ecc71;"></div>
+                        <span>자기주도력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #3498db;"></div>
+                        <span>적성 탐색력</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #9b59b6;"></div>
+                        <span>지속 관리력</span>
+                    </div>
+                </div>
+
+                <div class="scores-display">
+                    <div class="score-item">
+                        <div class="score-value" id="score1">0/5</div>
+                        <div>전략적 선택력</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="score2">0/5</div>
+                        <div>체계적 학습력</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="score3">0/5</div>
+                        <div>균형 조율력</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="score4">0/5</div>
+                        <div>자기주도력</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="score5">0/5</div>
+                        <div>적성 탐색력</div>
+                    </div>
+                    <div class="score-item">
+                        <div class="score-value" id="score6">0/5</div>
+                        <div>지속 관리력</div>
+                    </div>
+                </div>
+
+                <div class="scale-guide">
+                    <h3>평가 척도 가이드</h3>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: #27ae60;"></div>
+                        <span>5점 - 최상위 0.1% 수준 (완전 자기주도)</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: #2ecc71;"></div>
+                        <span>4점 - 상위권 수준 (안정적 숙련)</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: #f39c12;"></div>
+                        <span>3점 - 중위권 수준 (기본 이해)</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: #e67e22;"></div>
+                        <span>2점 - 하위권 수준 (체계적 접근 부족)</span>
+                    </div>
+                    <div class="scale-item">
+                        <div class="scale-color" style="background: #e74c3c;"></div>
+                        <span>1점 - 개선 필요 (전문적 개입 필요)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-section">
+                <div class="tab-navigation">
+                    <button class="tab-btn active" onclick="showTab('strategic')">🎯 전략적 선택력</button>
+                    <button class="tab-btn" onclick="showTab('systematic')">📚 체계적 학습력</button>
+                    <button class="tab-btn" onclick="showTab('balance')">⚖️ 균형 조율력</button>
+                    <button class="tab-btn" onclick="showTab('selfdirection')">🚀 자기주도력</button>
+                    <button class="tab-btn" onclick="showTab('exploration')">🔍 적성 탐색력</button>
+                    <button class="tab-btn" onclick="showTab('retention')">🔄 지속 관리력</button>
+                </div>
+
+                <!-- Strategic Selection Tab -->
+                <div id="strategic" class="tab-content active">
+                    <div class="ability-header">
+                        <div class="ability-icon">🎯</div>
+                        <div class="ability-title">
+                            <h3>전략적 선택력 (Strategic Selection)</h3>
+                            <p>목표와 적성에 맞는 과목 순서와 학습 전략을 선택하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="ability-definition">
+                        <strong>능력 정의:</strong> 개인의 목표(의치약한수/SKY), 현재 수준, 적성을 종합 분석하여 최적의 과목 선택 순서와 학습 전략을 설계하고 실행하는 능력입니다. 단순히 남들이 하는 방식을 따라하는 것이 아니라, 자신만의 맞춤형 로드맵을 구축할 수 있는 전략적 사고력을 의미합니다.
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <h4>🎯 목표 설정 능력</h4>
+                            <p>명확한 진로 목표를 설정하고 그에 맞는 과목 조합을 선택하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>📊 현황 분석 능력</h4>
+                            <p>자신의 현재 학습 수준과 강약점을 객관적으로 파악하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🗺️ 로드맵 설계 능력</h4>
+                            <p>목표까지의 단계별 학습 계획을 체계적으로 수립하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🔄 전략 수정 능력</h4>
+                            <p>상황 변화에 따라 전략을 유연하게 조정하고 개선하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="assessment-levels">
+                        <h3>평가 기준</h3>
+                        
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>개인의 강약점과 목표를 정확히 분석하여 독창적인 맞춤형 전략을 스스로 설계함</li>
+                                    <li>과목별 특성과 상관관계를 깊이 이해하여 최적의 학습 순서를 결정함</li>
+                                    <li>시기별 상황 변화를 예측하고 선제적으로 전략을 조정함</li>
+                                    <li>자신의 전략에 대한 확신을 갖고 외부 압박에 흔들리지 않음</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                <span>4점 - 상위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 전략적 사고를 바탕으로 합리적인 선택을 함</li>
+                                    <li>목표와 현실을 고려한 현실적인 계획을 수립함</li>
+                                    <li>가끔 외부 조언을 참고하여 전략을 보완함</li>
+                                    <li>대부분의 상황에서 적절한 판단을 내림</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                <span>3점 - 중위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>일반적인 가이드라인을 따라 무난한 선택을 함</li>
+                                    <li>명확한 목표 설정은 하지만 구체적 전략 부족</li>
+                                    <li>주변의 조언에 의존하는 경향이 있음</li>
+                                    <li>상황 변화에 대한 대응이 다소 늦음</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                <span>2점 - 하위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>남들이 하는 방식을 무조건 따라하는 경향</li>
+                                    <li>개인 상황을 고려하지 않은 획일적 접근</li>
+                                    <li>단기적 시야로 인한 비효율적 선택</li>
+                                    <li>전략적 사고보다는 감정적 판단에 의존</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                <span>1점 - 개선 필요</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>명확한 목표나 계획 없이 즉흥적으로 행동</li>
+                                    <li>자신의 상황을 객관적으로 파악하지 못함</li>
+                                    <li>외부 의견에 과도하게 의존하거나 무시함</li>
+                                    <li>체계적인 선택 기준이나 판단력 부족</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Systematic Learning Tab -->
+                <div id="systematic" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">📚</div>
+                        <div class="ability-title">
+                            <h3>체계적 학습력 (Systematic Learning)</h3>
+                            <p>3-cycle 학습법과 같은 체계적 접근으로 완성도를 높이는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="ability-definition">
+                        <strong>능력 정의:</strong> 체계적인 학습 방법론을 이해하고 실천하여 학습 효과를 극대화하는 능력입니다. 단순 암기나 무작정 문제 풀이가 아닌, 예습-강의-복습-심화의 단계적 프로세스를 통해 깊이 있는 학습을 실현하는 체계적 사고력을 의미합니다.
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <h4>🔄 사이클 실행력</h4>
+                            <p>3-cycle 학습법을 정확히 이해하고 꾸준히 실행하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>📋 단계별 완성력</h4>
+                            <p>각 학습 단계를 충실히 이행하여 완성도를 높이는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🎯 목적 지향성</h4>
+                            <p>각 단계의 목적을 명확히 하고 그에 맞게 학습하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>⏰ 시간 관리력</h4>
+                            <p>체계적 학습을 위한 효율적인 시간 배분과 관리 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="assessment-levels">
+                        <h3>평가 기준</h3>
+                        
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>3-cycle 학습법을 완벽히 체화하여 자연스럽게 실행함</li>
+                                    <li>각 사이클의 목적을 정확히 이해하고 그에 맞는 학습법을 적용함</li>
+                                    <li>스스로 학습 방법을 개선하고 최적화함</li>
+                                    <li>체계적 학습을 통해 높은 학습 효과와 정착률을 달성함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                <span>4점 - 상위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>3-cycle 학습법의 기본 원리를 이해하고 대부분 실행함</li>
+                                    <li>간헐적으로 단계를 건너뛰거나 단순화하기도 함</li>
+                                    <li>학습 효과는 좋지만 일관성이 다소 부족함</li>
+                                    <li>외부 점검이나 리마인더가 가끔 필요함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                <span>3점 - 중위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>체계적 학습의 필요성은 인지하지만 실행력이 부족함</li>
+                                    <li>바쁘거나 어려울 때 단계를 생략하는 경향</li>
+                                    <li>부모나 선생님의 지속적인 관리가 필요함</li>
+                                    <li>결과가 즉시 나타나지 않으면 포기하기 쉬움</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                <span>2점 - 하위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>학습 방법이 일관성 없이 매번 바뀜</li>
+                                    <li>단기적 효과만 추구하여 깊이 있는 학습 부족</li>
+                                    <li>체계보다는 감정이나 기분에 따라 학습함</li>
+                                    <li>학습 과정보다 결과에만 집중하는 경향</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                <span>1점 - 개선 필요</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>체계적 학습 방법에 대한 이해가 전혀 없음</li>
+                                    <li>즉흥적이고 비효율적인 학습 패턴</li>
+                                    <li>학습의 목적과 방향성이 불분명함</li>
+                                    <li>전문적 지도와 체계적 훈련이 시급히 필요함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Balance Management Tab -->
+                <div id="balance" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">⚖️</div>
+                        <div class="ability-title">
+                            <h3>균형 조율력 (Balance Management)</h3>
+                            <p>수학-과학 균형, 진도-복습 균형을 최적화하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="ability-definition">
+                        <strong>능력 정의:</strong> 수학과 과학의 학습 밸런스, 선행과 복습의 적절한 배분, 과목 간 시너지 효과를 고려하여 전체적인 학습 효율을 극대화하는 능력입니다. 한 과목에 치우치지 않고 전체적인 조화를 이루며 지속 가능한 학습 시스템을 구축하는 전략적 균형감을 의미합니다.
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <h4>⚖️ 과목간 밸런스</h4>
+                            <p>수학과 과학의 적절한 학습 비중을 조절하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🔄 진도-복습 균형</h4>
+                            <p>새로운 진도와 기존 내용 복습의 최적 비율을 유지하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🎯 우선순위 조정</h4>
+                            <p>상황에 따라 학습 우선순위를 유연하게 조정하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🔗 시너지 창출</h4>
+                            <p>과목 간 연관성을 활용하여 학습 효과를 증대시키는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="assessment-levels">
+                        <h3>평가 기준</h3>
+                        
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>수학과 과학의 연관성을 깊이 이해하고 시너지를 창출함</li>
+                                    <li>개인의 상황과 목표에 맞는 최적의 학습 비중을 스스로 설정함</li>
+                                    <li>진도와 복습의 황금비율을 체화하여 자연스럽게 실행함</li>
+                                    <li>장기적 관점에서 지속 가능한 균형을 유지함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                <span>4점 - 상위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 균형감을 갖고 적절한 학습 배분을 함</li>
+                                    <li>대부분의 경우 올바른 우선순위를 설정함</li>
+                                    <li>때때로 외부 조언을 참고하여 균형을 조정함</li>
+                                    <li>단기적으로 균형이 깨져도 빠르게 회복함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                <span>3점 - 중위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>균형의 중요성은 인지하지만 실행에 어려움</li>
+                                    <li>특정 과목에 치우치는 경향이 자주 나타남</li>
+                                    <li>부모나 선생님의 지속적인 가이드가 필요함</li>
+                                    <li>단기 성과에 집중하여 장기적 균형을 놓치기 쉬움</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                <span>2점 - 하위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>좋아하는 과목에만 집중하고 다른 과목을 소홀히 함</li>
+                                    <li>진도에만 급급하여 복습을 게을리 함</li>
+                                    <li>전체적인 그림을 보지 못하고 부분에만 집중함</li>
+                                    <li>감정이나 기분에 따라 학습 비중이 크게 변함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                <span>1점 - 개선 필요</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>균형의 개념을 이해하지 못하고 극단적 선택을 함</li>
+                                    <li>체계적인 계획 없이 즉흥적으로 학습함</li>
+                                    <li>과목 간 연관성을 전혀 고려하지 않음</li>
+                                    <li>전문적 상담과 체계적 학습 관리가 필요함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Self Direction Tab -->
+                <div id="selfdirection" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">🚀</div>
+                        <div class="ability-title">
+                            <h3>자기주도력 (Self-Direction)</h3>
+                            <p>인강 활용과 독학을 통해 스스로 학습을 이끌어가는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="ability-definition">
+                        <strong>능력 정의:</strong> 외부의 강제나 감시 없이도 스스로 학습 목표를 설정하고 계획을 수립하여 실행하는 능력입니다. 인강, 교재, 온라인 자료 등을 효과적으로 활용하며, 자신의 학습 과정을 스스로 점검하고 개선해나가는 자율적 학습 역량을 의미합니다.
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <h4>🎯 목표 설정력</h4>
+                            <p>명확하고 실현 가능한 학습 목표를 스스로 설정하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4">💻 인강 활용력</h4>
+                            <p>인강을 효과적으로 선택하고 활용하여 학습하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>📚 독학 실행력</h4>
+                            <p>혼자서도 체계적이고 효율적으로 학습을 진행하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🔍 자기평가력</h4>
+                            <p>자신의 학습 과정과 결과를 객관적으로 평가하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="assessment-levels">
+                        <h3>평가 기준</h3>
+                        
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>완전한 자기주도 학습이 가능하며 외부 의존도가 거의 없음</li>
+                                    <li>인강과 교재를 전략적으로 선택하고 최적화하여 활용함</li>
+                                    <li>스스로 학습 방법을 개발하고 지속적으로 개선함</li>
+                                    <li>자기평가를 통해 학습 전략을 끊임없이 발전시킴</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                <span>4점 - 상위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>대부분의 학습을 스스로 계획하고 실행함</li>
+                                    <li>인강 활용에 능숙하고 교재 선택 능력이 우수함</li>
+                                    <li>간헐적으로 외부 피드백을 활용하여 보완함</li>
+                                    <li>자기평가 능력이 있지만 완벽하지는 않음</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                <span>3점 - 중위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 자기주도 학습은 가능하지만 일관성 부족</li>
+                                    <li>인강 선택과 활용에 어려움을 겪기도 함</li>
+                                    <li>동기부여나 관리가 필요한 상황이 자주 발생</li>
+                                    <li>자기평가보다는 외부 평가에 의존하는 경향</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                <span>2점 - 하위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>외부 관리 없이는 학습을 지속하기 어려움</li>
+                                    <li>인강을 단순 시청하는 수준에 그침</li>
+                                    <li>계획은 세우지만 실행력이 현저히 부족함</li>
+                                    <li>자기객관화가 어렵고 감정적 판단에 치우침</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                <span>1점 - 개선 필요</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>자기주도 학습에 대한 개념과 경험이 부족함</li>
+                                    <li>지속적인 외부 관리와 감독이 필요함</li>
+                                    <li>수동적 학습 태도로 인한 낮은 학습 효과</li>
+                                    <li>자기주도력 개발을 위한 체계적 훈련이 필요함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exploration Tab -->
+                <div id="exploration" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">🔍</div>
+                        <div class="ability-title">
+                            <h3>적성 탐색력 (Aptitude Exploration)</h3>
+                            <p>자신의 강점과 관심사를 파악하여 최적 과목을 찾는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="ability-definition">
+                        <strong>능력 정의:</strong> 다양한 과학 분야를 체험하고 분석하여 자신의 적성과 흥미에 가장 부합하는 영역을 발견하는 능력입니다. 단순히 점수나 난이도만 고려하는 것이 아니라, 자신의 사고 방식, 학습 스타일, 미래 진로와의 연계성을 종합적으로 고려하여 최적의 선택을 하는 자기이해 역량을 의미합니다.
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <h4>🎨 다양성 체험</h4>
+                            <p>여러 과학 분야를 적극적으로 체험하고 탐색하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4">🧭 자기이해력</h4>
+                            <p>자신의 학습 스타일과 사고 특성을 정확히 파악하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>📊 객관적 분석</h4>
+                            <p">주관적 선호와 객관적 적성을 균형있게 분석하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🎯 최적 선택</h4>
+                            <p>분석 결과를 바탕으로 자신에게 최적인 과목을 선택하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="assessment-levels">
+                        <h3>평가 기준</h3>
+                        
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>자신의 적성과 흥미를 정확히 파악하고 최적의 과목을 선택함</li>
+                                    <li>다양한 과학 분야를 체계적으로 탐색하고 비교 분석함</li>
+                                    <li>장기적 진로와 연계하여 전략적 선택을 함</li>
+                                    <li>선택한 과목에서 높은 성취와 만족도를 보임</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                <span>4점 - 상위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 자기이해를 바탕으로 합리적 선택을 함</li>
+                                    <li>여러 과목을 체험해보고 비교하려는 노력을 함</li>
+                                    <li>가끔 외부 조언을 참고하여 선택을 보완함</li>
+                                    <li>대체로 자신에게 맞는 과목을 찾아냄</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                <span>3점 - 중위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>적성 탐색의 필요성은 인지하지만 체계적 접근 부족</li>
+                                    <li>피상적인 체험으로 성급한 결론을 내리기 쉬움</li>
+                                    <li>주변의 권유나 인기도에 영향을 많이 받음</li>
+                                    <li>선택 후에도 확신이 부족하고 자주 바뀜</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                <span>2점 - 하위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>자신의 적성보다는 외부 요인에 의해 선택함</li>
+                                    <li>충분한 탐색 없이 성급하게 결정을 내림</li>
+                                    <li>단순한 호불호나 첫인상에 의존함</li>
+                                    <li>선택한 과목에서 어려움을 겪고 자주 포기함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                <span>1점 - 개선 필요</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>적성 탐색에 대한 관심이나 노력이 전혀 없음</li>
+                                    <li>자신에 대한 이해가 부족하고 객관화가 어려움</li>
+                                    <li>무작정 따라하거나 피하는 극단적 선택</li>
+                                    <li>전문적 진로 상담과 체계적 탐색 프로그램이 필요함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Retention Management Tab -->
+                <div id="retention" class="tab-content">
+                    <div class="ability-header">
+                        <div class="ability-icon">🔄</div>
+                        <div class="ability-title">
+                            <h3>지속 관리력 (Retention Management)</h3>
+                            <p>학습한 내용이 사라지지 않도록 지속적으로 관리하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="ability-definition">
+                        <strong>능력 정의:</strong> 한 번 학습한 내용이 시간이 지나도 머릿속에 확실히 남아있도록 지속적으로 관리하고 유지하는 능력입니다. 망각곡선을 고려한 복습 시스템, 개념 연결망 구축, 적절한 문제 풀이를 통해 학습한 지식을 장기기억으로 전환하고 활용 가능한 상태로 유지하는 학습 관리 역량을 의미합니다.
+                    </div>
+
+                    <div class="components-grid">
+                        <div class="component-card">
+                            <h4>🔄 복습 시스템</h4>
+                            <p>체계적이고 효과적인 복습 계획을 수립하고 실행하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4>🧠 기억 전략</h4>
+                            <p>다양한 기억 기법을 활용하여 장기기억을 강화하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4">🔗 개념 연결</h4>
+                            <p>학습 내용 간의 연관성을 파악하여 체계적으로 조직화하는 능력</p>
+                        </div>
+                        <div class="component-card">
+                            <h4">📊 학습 점검</h4>
+                            <p>자신의 학습 정착도를 정기적으로 점검하고 보완하는 능력</p>
+                        </div>
+                    </div>
+
+                    <div class="assessment-levels">
+                        <h3>평가 기준</h3>
+                        
+                        <div class="level-card">
+                            <div class="level-header level-5" onclick="toggleLevel(this)">
+                                <span>5점 - 최상위 0.1% 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>완벽한 복습 시스템을 구축하여 학습 내용이 거의 사라지지 않음</li>
+                                    <li>다양한 기억 전략을 활용하여 효과적으로 장기기억화 함</li>
+                                    <li>개념 간 연결망을 체계적으로 구축하여 깊이 있는 이해를 유지함</li>
+                                    <li>스스로 학습 정착도를 점검하고 지속적으로 보완함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-4" onclick="toggleLevel(this)">
+                                <span>4점 - 상위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>기본적인 복습 습관이 잘 형성되어 있음</li>
+                                    <li>대부분의 학습 내용을 안정적으로 유지함</li>
+                                    <li>가끔 외부 점검을 통해 빠진 부분을 보완함</li>
+                                    <li>효과적인 기억 전략을 어느 정도 활용함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-3" onclick="toggleLevel(this)">
+                                <span>3점 - 중위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>복습의 중요성은 인지하지만 체계적 실행이 부족함</li>
+                                    <li>시간이 지나면서 학습 내용이 상당 부분 망각됨</li>
+                                    <li>부모나 선생님의 관리가 있을 때만 복습을 함</li>
+                                    <li>단순 반복에 의존하여 효율적인 기억 전략 부족</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-2" onclick="toggleLevel(this)">
+                                <span>2점 - 하위권 수준</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>복습을 거의 하지 않아 학습 효과가 지속되지 않음</li>
+                                    <li>진도에만 급급하여 기존 내용 관리를 소홀히 함</li>
+                                    <li>시험 직전에만 벼락치기식으로 복습함</li>
+                                    <li>학습 내용이 단편적이고 연결성이 부족함</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="level-card">
+                            <div class="level-header level-1" onclick="toggleLevel(this)">
+                                <span>1점 - 개선 필요</span>
+                                <span class="chevron">▼</span>
+                            </div>
+                            <div class="level-content">
+                                <ul class="level-indicators">
+                                    <li>복습의 개념이나 방법을 전혀 모름</li>
+                                    <li>학습한 내용이 즉시 망각되어 누적 학습이 불가능함</li>
+                                    <li>체계적인 학습 관리 시스템이 전혀 없음</li>
+                                    <li>전문적 학습법 교육과 관리 시스템 구축이 필요함</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 현재 점수 데이터
+        let currentScores = [0, 0, 0, 0, 0, 0];
+        
+        // 차트 관련 변수
+        const canvas = document.getElementById('hexagonChart');
+        const ctx = canvas.getContext('2d');
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const maxRadius = 150;
+        
+        // 능력별 색상
+        const colors = ['#e74c3c', '#f39c12', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'];
+        
+        // 능력명
+        const abilities = [
+            '전략적 선택력',
+            '체계적 학습력', 
+            '균형 조율력',
+            '자기주도력',
+            '적성 탐색력',
+            '지속 관리력'
+        ];
+
+        // 프로필별 점수 설정
+        const profiles = {
+            ideal: [5, 5, 5, 5, 5, 5],
+            excellent: [4, 4, 4, 4, 4, 4],
+            good: [3, 3, 3, 3, 3, 3],
+            needImprovement: [2, 2, 2, 2, 2, 2],
+            poor: [1, 1, 1, 1, 1, 1],
+            custom: [3, 2, 4, 3, 3, 2]
+        };
+
+        // 육각형 포인트 계산
+        function getHexagonPoint(radius, index) {
+            const angle = (Math.PI / 3) * index - Math.PI / 2;
+            return {
+                x: centerX + Math.cos(angle) * radius,
+                y: centerY + Math.sin(angle) * radius
+            };
+        }
+
+        // 점수별 색상 반환
+        function getScoreColor(score) {
+            const scoreColors = {
+                5: '#27ae60',
+                4: '#2ecc71', 
+                3: '#f39c12',
+                2: '#e67e22',
+                1: '#e74c3c'
+            };
+            return scoreColors[score] || '#95a5a6';
+        }
+
+        // 차트 그리기
+        function drawChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 배경 격자 그리기
+            ctx.strokeStyle = '#e9ecef';
+            ctx.lineWidth = 1;
+            
+            for (let i = 1; i <= 5; i++) {
+                ctx.beginPath();
+                for (let j = 0; j < 6; j++) {
+                    const point = getHexagonPoint((maxRadius / 5) * i, j);
+                    if (j === 0) {
+                        ctx.moveTo(point.x, point.y);
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                }
+                ctx.closePath();
+                ctx.stroke();
+            }
+            
+            // 축 선 그리기
+            for (let i = 0; i < 6; i++) {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                const point = getHexagonPoint(maxRadius, i);
+                ctx.lineTo(point.x, point.y);
+                ctx.stroke();
+            }
+            
+            // 점수 영역 그리기
+            if (currentScores.some(score => score > 0)) {
+                ctx.beginPath();
+                for (let i = 0; i < 6; i++) {
+                    const radius = (maxRadius / 5) * currentScores[i];
+                    const point = getHexagonPoint(radius, i);
+                    if (i === 0) {
+                        ctx.moveTo(point.x, point.y);
+                    } else {
+                        ctx.lineTo(point.x, point.y);
+                    }
+                }
+                ctx.closePath();
+                
+                // 그라데이션 채우기
+                const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, maxRadius);
+                gradient.addColorStop(0, 'rgba(102, 126, 234, 0.3)');
+                gradient.addColorStop(1, 'rgba(118, 75, 162, 0.1)');
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                
+                ctx.strokeStyle = '#667eea';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+            
+            // 점수 포인트 그리기
+            for (let i = 0; i < 6; i++) {
+                if (currentScores[i] > 0) {
+                    const radius = (maxRadius / 5) * currentScores[i];
+                    const point = getHexagonPoint(radius, i);
+                    
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, 8, 0, 2 * Math.PI);
+                    ctx.fillStyle = getScoreColor(currentScores[i]);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+            }
+            
+            // 능력명 라벨 그리기
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            
+            for (let i = 0; i < 6; i++) {
+                const labelRadius = maxRadius + 30;
+                const point = getHexagonPoint(labelRadius, i);
+                
+                // 텍스트 위치 조정
+                let textX = point.x;
+                let textY = point.y + 5;
+                
+                if (point.x < centerX - 50) {
+                    ctx.textAlign = 'right';
+                    textX = point.x - 10;
+                } else if (point.x > centerX + 50) {
+                    ctx.textAlign = 'left'; 
+                    textX = point.x + 10;
+                } else {
+                    ctx.textAlign = 'center';
+                }
+                
+                ctx.fillText(abilities[i], textX, textY);
+            }
+        }
+
+        // 점수 표시 업데이트
+        function updateScoreDisplay() {
+            for (let i = 0; i < 6; i++) {
+                document.getElementById(`score${i + 1}`).textContent = `${currentScores[i]}/5`;
+                document.getElementById(`score${i + 1}`).style.color = getScoreColor(currentScores[i]);
+            }
+        }
+
+        // 프로필 로드
+        function loadProfile(profileName) {
+            currentScores = [...profiles[profileName]];
+            drawChart();
+            updateScoreDisplay();
+            
+            // 버튼 스타일 업데이트
+            document.querySelectorAll('.profile-btn').forEach(btn => {
+                btn.style.opacity = '0.7';
+                btn.style.transform = 'none';
+            });
+            
+            event.target.style.opacity = '1';
+            event.target.style.transform = 'translateY(-2px)';
+        }
+
+        // 탭 전환
+        function showTab(tabName) {
+            // 모든 탭 숨기기
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 모든 탭 버튼 비활성화
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 선택된 탭 표시
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 레벨 카드 토글
+        function toggleLevel(header) {
+            const content = header.nextElementSibling;
+            const chevron = header.querySelector('.chevron');
+            
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                chevron.classList.remove('active');
+            } else {
+                // 같은 섹션의 다른 레벨 카드들 닫기
+                const allContents = header.closest('.assessment-levels').querySelectorAll('.level-content');
+                const allChevrons = header.closest('.assessment-levels').querySelectorAll('.chevron');
+                
+                allContents.forEach(c => c.classList.remove('active'));
+                allChevrons.forEach(c => c.classList.remove('active'));
+                
+                // 선택된 카드 열기
+                content.classList.add('active');
+                chevron.classList.add('active');
+            }
+        }
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfile('good');
+        });
+    </script>
+</body>
+</html>
